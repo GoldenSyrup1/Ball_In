@@ -31,13 +31,8 @@ function computeFee(input) {
   if (!Number.isInteger(unitCostCents)) {
     throw new InvalidFeeInputError('unitCostCents must be an integer number of cents');
   }
-  if (
-    typeof feeRatePercent !== 'number' ||
-    !Number.isFinite(feeRatePercent) ||
-    feeRatePercent < 0 ||
-    feeRatePercent > 100
-  ) {
-    throw new InvalidFeeInputError('feeRatePercent must be a finite number between 0 and 100');
+  if (!Number.isInteger(feeRatePercent) || feeRatePercent < 0 || feeRatePercent > 100) {
+    throw new InvalidFeeInputError('feeRatePercent must be an integer between 0 and 100');
   }
 
   const profitCents = salePriceCents - unitCostCents;

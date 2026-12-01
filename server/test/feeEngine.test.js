@@ -108,6 +108,13 @@ for (const bad of [-1, 100.01, NaN, Infinity, -Infinity, '20', null, undefined])
   });
 }
 
+test('fractional feeRatePercent 12.5 throws InvalidFeeInputError', () => {
+  assert.throws(
+    () => computeFee({ salePriceCents: 1500, unitCostCents: 1000, feeRatePercent: 12.5 }),
+    isInvalidFeeInputError
+  );
+});
+
 test('computeFee() with no argument throws InvalidFeeInputError', () => {
   assert.throws(() => computeFee(), isInvalidFeeInputError);
 });
@@ -135,92 +142,74 @@ const fc = require('fast-check');
 const NUM_RUNS = { numRuns: 200 };
 const priceArb = fc.integer({ min: 0, max: 10000000 });
 const intRateArb = fc.integer({ min: 0, max: 100 });
-const dblRateArb = fc.double({ min: 0, max: 100, noNaN: true });
-
-const rateVariants = [
-  ['integer rate', intRateArb],
-  ['fractional rate', dblRateArb],
-];
+const rateArb = intRateArb;
 
 // Feature: fee-engine, Property 1: Fee is never negative
 // **Validates: Requirements 3.1, 3.2, 4.3, 4.4**
-for (const [label, rateArb] of rateVariants) {
-  test(`Property 1: fee is never negative or -0 (${label})`, () => {
-    fc.assert(
-      fc.property(priceArb, priceArb, rateArb, (salePriceCents, unitCostCents, feeRatePercent) => {
-        const { feeCents } = computeFee({ salePriceCents, unitCostCents, feeRatePercent });
-        return feeCents >= 0 && !Object.is(feeCents, -0);
-      }),
-      NUM_RUNS
-    );
-  });
-}
+test('Property 1: fee is never negative or -0', () => {
+  fc.assert(
+    fc.property(priceArb, priceArb, rateArb, (salePriceCents, unitCostCents, feeRatePercent) => {
+      const { feeCents } = computeFee({ salePriceCents, unitCostCents, feeRatePercent });
+      return feeCents >= 0 && !Object.is(feeCents, -0);
+    }),
+    NUM_RUNS
+  );
+});
 
 // Feature: fee-engine, Property 2: Fee never exceeds profit
 // **Validates: Requirements 3.1, 3.2**
-for (const [label, rateArb] of rateVariants) {
-  test(`Property 2: fee never exceeds max(profit, 0) (${label})`, () => {
-    fc.assert(
-      fc.property(priceArb, priceArb, rateArb, (salePriceCents, unitCostCents, feeRatePercent) => {
-        const { feeCents } = computeFee({ salePriceCents, unitCostCents, feeRatePercent });
-        const profitCents = salePriceCents - unitCostCents;
-        return feeCents <= Math.max(profitCents, 0);
-      }),
-      NUM_RUNS
-    );
-  });
-}
+test('Property 2: fee never exceeds max(profit, 0)', () => {
+  fc.assert(
+    fc.property(priceArb, priceArb, rateArb, (salePriceCents, unitCostCents, feeRatePercent) => {
+      const { feeCents } = computeFee({ salePriceCents, unitCostCents, feeRatePercent });
+      const profitCents = salePriceCents - unitCostCents;
+      return feeCents <= Math.max(profitCents, 0);
+    }),
+    NUM_RUNS
+  );
+});
 
 // Feature: fee-engine, Property 3: Net, fee, and profit are consistent integers
 // **Validates: Requirements 2.1, 2.2, 4.1, 4.2, 4.3**
-for (const [label, rateArb] of rateVariants) {
-  test(`Property 3: net + fee === sale price, all integers (${label})`, () => {
-    fc.assert(
-      fc.property(priceArb, priceArb, rateArb, (salePriceCents, unitCostCents, feeRatePercent) => {
-        const { feeCents, netToSellerCents, profitCents } = computeFee({
-          salePriceCents,
-          unitCostCents,
-          feeRatePercent,
-        });
-        return (
-          profitCents === salePriceCents - unitCostCents &&
-          netToSellerCents + feeCents === salePriceCents &&
-          netToSellerCents === salePriceCents - feeCents &&
-          Number.isInteger(feeCents) &&
-          Number.isInteger(netToSellerCents) &&
-          Number.isInteger(profitCents)
-        );
-      }),
-      NUM_RUNS
-    );
-  });
-}
+test('Property 3: net + fee === sale price, all integers', () => {
+  fc.assert(
+    fc.property(priceArb, priceArb, rateArb, (salePriceCents, unitCostCents, feeRatePercent) => {
+      const { feeCents, netToSellerCents, profitCents } = computeFee({
+        salePriceCents,
+        unitCostCents,
+        feeRatePercent,
+      });
+      return (
+        profitCents === salePriceCents - unitCostCents &&
+        netToSellerCents + feeCents === salePriceCents &&
+        netToSellerCents === salePriceCents - feeCents &&
+        Number.isInteger(feeCents) &&
+        Number.isInteger(netToSellerCents) &&
+        Number.isInteger(profitCents)
+      );
+    }),
+    NUM_RUNS
+  );
+});
 
 // Feature: fee-engine, Property 4: Loss or break-even sales never incur a fee
 // **Validates: Requirements 3.1, 4.5**
-for (const [label, rateArb] of rateVariants) {
-  test(`Property 4: loss or break-even sale has fee 0 and net equals sale price (${label})`, () => {
-    fc.assert(
-      fc.property(
-        priceArb,
-        priceArb,
-        rateArb,
-        (a, b, feeRatePercent) => {
-          // Force salePriceCents <= unitCostCents
-          const salePriceCents = Math.min(a, b);
-          const unitCostCents = Math.max(a, b);
-          const { feeCents, netToSellerCents } = computeFee({
-            salePriceCents,
-            unitCostCents,
-            feeRatePercent,
-          });
-          return feeCents === 0 && netToSellerCents === salePriceCents;
-        }
-      ),
-      NUM_RUNS
-    );
-  });
-}
+test('Property 4: loss or break-even sale has fee 0 and net equals sale price', () => {
+  fc.assert(
+    fc.property(priceArb, priceArb, rateArb, (a, b, feeRatePercent) => {
+      // Force salePriceCents <= unitCostCents
+      const salePriceCents = Math.min(a, b);
+      const unitCostCents = Math.max(a, b);
+      const { feeCents, netToSellerCents } = computeFee({
+        salePriceCents,
+        unitCostCents,
+        feeRatePercent,
+      });
+      return feeCents === 0 && netToSellerCents === salePriceCents;
+    }),
+    NUM_RUNS
+  );
+});
 
 // Feature: fee-engine, Property 5: Fee is monotone non-decreasing in the fee rate
 // **Validates: Requirements 3.2, 3.6**
