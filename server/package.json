@@ -4,12 +4,15 @@
   "description": "Ball-In bulk-buy marketplace demo — server",
   "main": "src/index.js",
   "scripts": {
+    "start": "node src/app.js",
     "test": "node --test test/**/*.test.js"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0"
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
   },
   "devDependencies": {
-    "fast-check": "^4.10.2"
+    "fast-check": "^4.10.2",
+    "supertest": "^7.3.2"
   }
 }
