@@ -1,5 +1,6 @@
 'use strict';
 
+const path = require('path');
 const express = require('express');
 const { createApiRouter } = require('./routes/api');
 
@@ -7,6 +8,7 @@ const STATUS_BY_NAME = {
   InvalidQuantityError: 400,
   InvalidOfferPriceError: 400,
   InvalidIdError: 400,
+  InvalidQueryError: 400,
   MissingUserIdError: 401,
   HoldingOwnershipError: 403,
   ListingSellerMismatchError: 403,
@@ -46,6 +48,7 @@ function errorMiddleware(err, req, res, next) {
 function createApp(db) {
   const app = express();
   app.use(express.json());
+  app.use(express.static(path.join(__dirname, '../public')));
   app.use('/', createApiRouter(db));
   app.use(errorMiddleware);
   return app;

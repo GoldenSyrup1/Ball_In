@@ -174,3 +174,146 @@ test('500 does not leak internals', async () => {
     console.error = original;
   }
 });
+
+// ---- Frontend read routes and static root ----
+
+async function buyAs(app, user, quantity) {
+  const res = await request(app).post('/products/1/buy').set('X-User-Id', user).send({ quantity });
+  return res.body;
+}
+
+test('GET /holdings returns only the caller holdings with quantity > 0, ordered by id', async () => {
+  const { app } = setup();
+  const h1 = await buyAs(app, 'seller-1', 10);
+  await buyAs(app, 'buyer-1', 5);
+  const h3 = await buyAs(app, 'seller-1', 3);
+  const drained = await buyAs(app, 'seller-1', 1);
+  const listed = await request(app).post(`/holdings/${drained.id}/list`).set('X-User-Id', 'seller-1');
+  assert.equal(listed.status, 201);
+
+  const res = await request(app).get('/holdings').set('X-User-Id', 'seller-1');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.map((h) => h.id), [h1.id, h3.id]);
+  assert.deepEqual(Object.keys(res.body[0]).sort(), ['createdAt', 'id', 'productId', 'quantity', 'unitCostCents']);
+  assert.equal(res.body[0].quantity, 10);
+  assert.equal(res.body[0].productId, 1);
+  assert.ok(!res.body.some((h) => h.id === drained.id));
+});
+
+test('GET /holdings without identity gives 401 MissingUserIdError', async () => {
+  const { app } = setup();
+  const res = await request(app).get('/holdings');
+  assert.equal(res.status, 401);
+  assert.equal(res.body.error, 'MissingUserIdError');
+});
+
+test('GET /listings returns open listings by default and filters by status', async () => {
+  const { app } = setup();
+  const { holdingId, listingId, offerId } = await makeOffer(app);
+
+  let res = await request(app).get('/listings');
+  assert.equal(res.status, 200);
+  assert.equal(res.body.length, 1);
+  assert.deepEqual(Object.keys(res.body[0]).sort(), [
+    'askingPriceCents', 'createdAt', 'holdingId', 'id', 'productId', 'sellerId', 'status',
+  ]);
+  assert.equal(res.body[0].id, listingId);
+  assert.equal(res.body[0].holdingId, holdingId);
+  assert.equal(res.body[0].sellerId, 'seller-1');
+  assert.equal(res.body[0].status, 'open');
+
+  const accept = await request(app).post(`/offers/${offerId}/accept`).set('X-User-Id', 'seller-1');
+  assert.equal(accept.status, 200);
+
+  res = await request(app).get('/listings');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, []);
+
+  res = await request(app).get('/listings?status=sold');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.map((l) => l.id), [listingId]);
+  assert.equal(res.body[0].status, 'sold');
+
+  res = await request(app).get('/listings?status=cancelled');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, []);
+});
+
+test('GET /listings with invalid status gives 400 InvalidQueryError', async () => {
+  const { app } = setup();
+  const res = await request(app).get('/listings?status=bogus');
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'InvalidQueryError');
+});
+
+test('GET /offers returns pending offers by role, including unitCostCents', async () => {
+  const { app } = setup();
+  const first = await makeOffer(app); // buyer-1 pending offer, unit cost 1500
+
+  // Second offer on a new listing, declined.
+  const buy2 = await buyAs(app, 'seller-1', 1);
+  const l2 = await request(app).post(`/holdings/${buy2.id}/list`).set('X-User-Id', 'seller-1');
+  const o2 = await request(app)
+    .post(`/listings/${l2.body.id}/offers`).set('X-User-Id', 'buyer-1').send({ offerPriceCents: 1800 });
+  const dec = await request(app).post(`/offers/${o2.body.id}/decline`).set('X-User-Id', 'seller-1');
+  assert.equal(dec.status, 200);
+
+  // Third offer on another listing, accepted.
+  const buy3 = await buyAs(app, 'seller-1', 1);
+  const l3 = await request(app).post(`/holdings/${buy3.id}/list`).set('X-User-Id', 'seller-1');
+  const o3 = await request(app)
+    .post(`/listings/${l3.body.id}/offers`).set('X-User-Id', 'buyer-1').send({ offerPriceCents: 2100 });
+  const acc = await request(app).post(`/offers/${o3.body.id}/accept`).set('X-User-Id', 'seller-1');
+  assert.equal(acc.status, 200);
+
+  let res = await request(app).get('/offers?role=seller').set('X-User-Id', 'seller-1');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.map((o) => o.id), [first.offerId]);
+  assert.deepEqual(Object.keys(res.body[0]).sort(), [
+    'buyerId', 'createdAt', 'id', 'listingId', 'offerPriceCents', 'sellerId', 'status', 'unitCostCents',
+  ]);
+  assert.equal(res.body[0].unitCostCents, 1500);
+  assert.equal(res.body[0].offerPriceCents, 2000);
+  assert.equal(res.body[0].sellerId, 'seller-1');
+  assert.equal(res.body[0].buyerId, 'buyer-1');
+  assert.equal(res.body[0].status, 'pending');
+
+  res = await request(app).get('/offers?role=buyer').set('X-User-Id', 'buyer-1');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.map((o) => o.id), [first.offerId]);
+
+  res = await request(app).get('/offers?role=buyer').set('X-User-Id', 'buyer-2');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, []);
+});
+
+test('GET /offers rejects missing or invalid role with 400 InvalidQueryError', async () => {
+  const { app } = setup();
+  let res = await request(app).get('/offers').set('X-User-Id', 'seller-1');
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'InvalidQueryError');
+
+  res = await request(app).get('/offers?role=admin').set('X-User-Id', 'seller-1');
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'InvalidQueryError');
+
+  // Query validation runs before identity.
+  res = await request(app).get('/offers?role=admin');
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'InvalidQueryError');
+});
+
+test('GET /offers with valid role and no identity gives 401 MissingUserIdError', async () => {
+  const { app } = setup();
+  const res = await request(app).get('/offers?role=seller');
+  assert.equal(res.status, 401);
+  assert.equal(res.body.error, 'MissingUserIdError');
+});
+
+test('GET / serves the HTML page', async () => {
+  const { app } = setup();
+  const res = await request(app).get('/');
+  assert.equal(res.status, 200);
+  assert.match(res.headers['content-type'], /text\/html/);
+  assert.ok(res.text.includes('Ball-In Demo'));
+});

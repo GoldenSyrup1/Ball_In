@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ball-In Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Ball-In Demo</h1>
+    <div class="identity">
+      <label for="user-picker">Demo user</label>
+      <select id="user-picker" data-testid="user-picker">
+        <option value="seller-1">seller-1</option>
+        <option value="buyer-1">buyer-1</option>
+        <option value="buyer-2">buyer-2</option>
+      </select>
+      <span class="hint">Demo identity switcher, not a login</span>
+    </div>
+  </header>
+
+  <div id="message" role="alert" data-testid="alert"></div>
+
+  <main>
+    <section id="pool" data-testid="pool-section">
+      <h2>Pool</h2>
+      <p>Pool quantity: <strong id="pool-value" data-testid="pool-value">-</strong></p>
+    </section>
+
+    <section id="buy" data-testid="buy-section">
+      <h2>Buy into inventory</h2>
+      <form id="buy-form" data-testid="buy-form">
+        <label for="buy-qty">Quantity</label>
+        <input id="buy-qty" data-testid="buy-qty" type="text" inputmode="numeric" autocomplete="off" value="1">
+        <button id="buy-btn" data-testid="buy-btn" type="submit">Buy</button>
+      </form>
+      <p id="buy-result" data-testid="buy-result"></p>
+    </section>
+
+    <section id="holdings" data-testid="holdings-section">
+      <h2>My holdings</h2>
+      <div id="holdings-list"></div>
+    </section>
+
+    <section id="listings" data-testid="listings-section">
+      <h2>Open listings</h2>
+      <div id="listings-list"></div>
+    </section>
+
+    <section id="seller-offers" data-testid="seller-offers-section">
+      <h2>Offers on my listings</h2>
+      <div id="seller-offers-list"></div>
+    </section>
+
+    <section id="buyer-offers" data-testid="buyer-offers-section">
+      <h2>My pending offers</h2>
+      <div id="buyer-offers-list"></div>
+    </section>
+
+    <section id="sale-card" data-testid="sale-card" hidden></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

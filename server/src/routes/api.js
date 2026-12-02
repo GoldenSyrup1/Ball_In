@@ -46,6 +46,12 @@ function getRequestUserId(req, extraBodyFields = []) {
   return found;
 }
 
+class InvalidQueryError extends Error {
+  constructor(msg) { super(msg); this.name = 'InvalidQueryError'; }
+}
+
+const LISTING_STATUSES = ['open', 'sold', 'cancelled'];
+
 function parsePathId(raw) {
   if (typeof raw !== 'string' || !/^[0-9]+$/.test(raw)) {
     throw new InvalidIdError(`Invalid id: ${raw}`);
@@ -124,6 +130,75 @@ function createApiRouter(db) {
     res.status(200).json(acceptOffer(db, offerId, userId, FEE_RATE_PERCENT));
   });
 
+  router.get('/holdings', (req, res) => {
+    const userId = getRequestUserId(req);
+    const rows = db.prepare(
+      `SELECT id, product_id, quantity, unit_cost_cents, created_at
+       FROM inventory_holdings
+       WHERE user_id = ? AND quantity > 0
+       ORDER BY id ASC`
+    ).all(userId);
+    res.status(200).json(rows.map((r) => ({
+      id: r.id,
+      productId: r.product_id,
+      quantity: r.quantity,
+      unitCostCents: r.unit_cost_cents,
+      createdAt: r.created_at,
+    })));
+  });
+
+  router.get('/listings', (req, res) => {
+    const status = req.query.status === undefined ? 'open' : req.query.status;
+    if (typeof status !== 'string' || !LISTING_STATUSES.includes(status)) {
+      throw new InvalidQueryError(`status must be one of: ${LISTING_STATUSES.join(', ')}`);
+    }
+    const rows = db.prepare(
+      `SELECT l.id, l.holding_id, h.product_id, h.user_id AS seller_id,
+              l.asking_price_cents, l.status, l.created_at
+       FROM listings l JOIN inventory_holdings h ON h.id = l.holding_id
+       WHERE l.status = ?
+       ORDER BY l.id ASC`
+    ).all(status);
+    res.status(200).json(rows.map((r) => ({
+      id: r.id,
+      holdingId: r.holding_id,
+      productId: r.product_id,
+      sellerId: r.seller_id,
+      askingPriceCents: r.asking_price_cents,
+      status: r.status,
+      createdAt: r.created_at,
+    })));
+  });
+
+  router.get('/offers', (req, res) => {
+    const role = req.query.role;
+    if (role !== 'seller' && role !== 'buyer') {
+      throw new InvalidQueryError('role must be "seller" or "buyer"');
+    }
+    const userId = getRequestUserId(req);
+    // Chosen from two constants, never from request data.
+    const column = role === 'seller' ? 'h.user_id' : 'o.buyer_id';
+    const rows = db.prepare(
+      `SELECT o.id, o.listing_id, o.buyer_id, h.user_id AS seller_id,
+              o.offer_price_cents, h.unit_cost_cents, o.status, o.created_at
+       FROM offers o
+       JOIN listings l ON l.id = o.listing_id
+       JOIN inventory_holdings h ON h.id = l.holding_id
+       WHERE o.status = 'pending' AND ${column} = ?
+       ORDER BY o.id ASC`
+    ).all(userId);
+    res.status(200).json(rows.map((r) => ({
+      id: r.id,
+      listingId: r.listing_id,
+      buyerId: r.buyer_id,
+      sellerId: r.seller_id,
+      offerPriceCents: r.offer_price_cents,
+      status: r.status,
+      createdAt: r.created_at,
+      unitCostCents: r.unit_cost_cents,
+    })));
+  });
+
   return router;
 }
 
@@ -132,6 +207,7 @@ module.exports = {
   getRequestUserId,
   parsePathId,
   InvalidIdError,
+  InvalidQueryError,
   MissingUserIdError,
   ProductNotFoundError,
 };
