@@ -1,0 +1,152 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add failing tests for the GET routes and the static root to `server/test/api.test.js`": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175681948
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175687893
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175761279
+      }
+    ],
+    "2.1 Add the three GET routes and `InvalidQueryError`": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175682078
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175766288
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175808283
+      }
+    ],
+    "2.2 Add the static mount in `server/src/app.js`": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175682113
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175814186
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175934965
+      }
+    ],
+    "2.3 Create `server/public/index.html`, `server/public/style.css`, and `server/public/app.js`": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175682246
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175815423
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175954486
+      }
+    ],
+    "3.1 Checkpoint: run all eight backend test files by name": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175682354
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175960031
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175981984
+      }
+    ],
+    "3.2 Run the Playwright smoke test (temporary, not committed)": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175682414
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175987484
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796176506737
+      }
+    ],
+    "4.1 Commit only the frontend files": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175682483
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796176512367
+      },
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796176545631
+      }
+    ],
+    "1. Write failing tests": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175761332
+      }
+    ],
+    "2. Implement the routes, the static mount, and the UI": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796175954823
+      }
+    ],
+    "3. Verify": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796176506795
+      }
+    ],
+    "4. Commit": [
+      {
+        "executionId": "1a91ad51-5c1f-4b4a-baf6-06680a35e363",
+        "chatSessionId": "sess_26dd7051-7d31-4469-9736-43232b571948",
+        "timestamp": 1796176545677
+      }
+    ]
+  }
+}
