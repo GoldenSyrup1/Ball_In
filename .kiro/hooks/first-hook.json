@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "First Hook",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "npm --prefix server test"
+      },
+      "description": "This is my first hook using Kiro.",
+      "matcher": "server[\\\\/]src[\\\\/].*\\.js$",
+      "timeout": 60,
+      "enabled": true
+    }
+  ]
+}
