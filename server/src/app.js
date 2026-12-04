@@ -62,7 +62,11 @@ if (require.main === module) {
   const db = getDb(process.env.DB_PATH || 'ball-in.db');
   seed(db);
   const port = Number(process.env.PORT) || 3000;
-  createApp(db).listen(port, () => {
+  const server = createApp(db).listen(port, () => {
     console.log(`Ball-In API listening on http://localhost:${port}`);
+  });
+
+  process.on('SIGTERM', () => {
+    server.close(() => process.exit(0));
   });
 }
